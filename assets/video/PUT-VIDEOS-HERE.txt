@@ -1,5 +1,6 @@
 Videos in use:
-reel-1.mp4, reel-2.mp4 - vertical reels on the Home and Gallery pages (posters: assets/images/reel-1.jpg, reel-2.jpg)
+reel-1..6 - catering reels (Home, Gallery, About, Shree Shyam)
+reel-7..10 - decor reels (Decor, Weddings, Gallery); reel-11..16 - DJ / live music (DJ, Weddings, Gallery)
 
 Optional, add with these exact names:
 hero.mp4      - plays silently behind the home page headline (10-20 sec loop, under 8 MB)

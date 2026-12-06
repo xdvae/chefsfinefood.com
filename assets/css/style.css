@@ -942,3 +942,12 @@ body.quote-open .wa-float,body.quote-open .to-top{opacity:0;visibility:hidden}
 }
 @media (max-width:360px){.actbar a{letter-spacing:.1em;gap:6px;font-size:.62rem}}
 .why-faq .btns{justify-content:center;align-items:center}
+
+/* ---------- Reels: landscape / square clips and pairs ---------- */
+.reel.wide .reel-frame{aspect-ratio:16/9}
+.reel-row.wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 36px}
+.reel-row.wide .reel:nth-child(even){margin-top:0}
+.reel-row+.reel-row{margin-top:70px}
+.reel-row.n2{grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;gap:40px}
+@media (max-width:980px){.reel-row.n2{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
+@media (max-width:640px){.reel-row.wide{grid-template-columns:1fr;gap:30px}.reel-row+.reel-row{margin-top:50px}}
