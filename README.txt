@@ -44,6 +44,9 @@ Every form enquiry is saved in a free Supabase database (project "chefsfinefood"
 Dashboard: https://chefsfinefood.com/admin/  (password set by Claude - change it any time on request)
 "Send on WhatsApp" also opens WhatsApp. If the database can't be reached, visitors are sent to WhatsApp.
 Free Supabase projects pause after 7 days with no activity; every visit to a page with a form keeps it awake.
+Deleted enquiries are never lost: a copy goes to private.enquiries_deleted in Supabase first.
+New-enquiry alerts: WhatsApp (CallMeBot) and/or email (Resend) are wired in the database
+(private.notify_config). They switch on once the number + key / email + key are filled in.
 
 WHAT'S INCLUDED FOR SEO
 -----------------------
