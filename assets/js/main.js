@@ -228,6 +228,7 @@
     if (vw) {
       var vid = $('video', vw), cur = 0, lastFocus = null, sx = 0, sy = 0;
       var muteBtn = $('.rv-mute', vw), bar = $('.rv-bar i', vw);
+      var rvWa = $('.rv-wa', vw), rvQ = $('.rv-q', vw);
       var list = reels.map(function (v) { return { src: v.dataset.src, poster: v.getAttribute('poster'), cap: v.dataset.cap }; });
       $('.rv-count', vw).innerHTML = '<b>1</b> / ' + list.length;
       var setMuted = function (m) { vid.muted = m; muteBtn.setAttribute('aria-pressed', String(!m)); muteBtn.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); };
@@ -236,6 +237,7 @@
         var it = list[cur];
         vid.poster = it.poster; vid.src = it.src; vid.currentTime = 0;
         $('.rv-cap', vw).textContent = it.cap;
+        if (rvWa) rvWa.href = 'https://wa.me/' + rvWa.getAttribute('data-num') + '?text=' + encodeURIComponent('Hi, I just watched "' + it.cap + '" on your website and would like a quote for something similar. My event date and guests: ');
         $('.rv-count b', vw).textContent = cur + 1;
         bar.style.width = '0';
         vw.classList.remove('is-paused');
@@ -257,6 +259,8 @@
       };
       $$('.reel-open').forEach(function (b) { b.addEventListener('click', function () { open(+b.dataset.index, b); }); });
       $('.rv-close', vw).addEventListener('click', close);
+      if (rvQ) rvQ.addEventListener('click', close);
+      if (rvWa) rvWa.addEventListener('click', function () { vid.pause(); vw.classList.add('is-paused'); });
       $('.rv-next', vw).addEventListener('click', function () { load(cur + 1); });
       $('.rv-prev', vw).addEventListener('click', function () { load(cur - 1); });
       muteBtn.addEventListener('click', function () { setMuted(!vid.muted); if (vid.paused) tryPlay(vid); });
@@ -348,7 +352,7 @@
     };
     var waText = function () {
       var sv = services().join(', ');
-      return ['Hello ' + (brand === 'Shree Shyam' ? 'Shree Shyam Caterers' : "The Chef's Fine Food Caterers") + ', I would like to enquire about an event.', '',
+      return ['Hello ' + (brand === 'Shree Shyam' ? 'Shree Shyam Caterers' : 'The Chef Fine Food Caterers') + ', I would like to enquire about an event.', '',
         'Name: ' + g('name'), 'Phone: ' + g('phone'), g('email') && 'Email: ' + g('email'), 'Event: ' + g('event'),
         g('date') && 'Date: ' + g('date'), g('guests') && 'Guests: ' + g('guests'), g('venue') && 'Venue/Area: ' + g('venue'),
         sv && 'Services: ' + sv, g('message') && 'Details: ' + g('message')].filter(Boolean).join('\n');
@@ -427,6 +431,59 @@
     });
     var t; input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { q = norm(input.value.trim()); apply(); }, 120); });
   });
+
+  // WhatsApp links: pre-fill a friendly message naming the page, so visitors only tap Send
+  (function () {
+    var page = (document.title.split('|')[0] || '').replace(/\s+[–-]\s+.*$/, '').trim();
+    var ss = /shree-shyam/.test(location.pathname);
+    var hi = 'Hi ' + (ss ? 'Shree Shyam Caterers' : 'The Chef Fine Food Caterers') + ', I found you on your website' + (page ? ' (' + page + ')' : '') + '. I would like a quote for my event.';
+    $$('a[href^="https://wa.me/"]').forEach(function (a) {
+      if (a.href.indexOf('?') < 0 && !a.classList.contains('rv-wa')) a.href += '?text=' + encodeURIComponent(hi);
+    });
+  })();
+
+  // "Open now" next to the phone number during working hours (Mon–Sun 9 AM – 9 PM, India time)
+  (function () {
+    var now = new Date(), h = (now.getUTCHours() + now.getUTCMinutes() / 60 + 5.5) % 24;
+    if (h < 9 || h >= 21) return;
+    $$('.tb-acts a[href^="tel:"], .actbar a[href^="tel:"]').forEach(function (a) {
+      var s = document.createElement('span'); s.className = 'open-now'; s.textContent = 'Open now';
+      a.appendChild(s);
+    });
+  })();
+
+  // Menu: tap dishes to build a shortlist, then send it on WhatsApp
+  var mlist = $$('.menu-full .mlist li');
+  if (mlist.length) {
+    var picked = [];
+    var pickBar = document.createElement('div');
+    pickBar.className = 'pick-bar'; pickBar.hidden = true; pickBar.setAttribute('role', 'region'); pickBar.setAttribute('aria-label', 'Your dish shortlist');
+    pickBar.innerHTML = '<p><b>0</b> dishes picked</p><a class="btn btn-gold pb-wa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><button type="button" class="pb-clear">Clear</button>';
+    document.body.appendChild(pickBar);
+    var pickWa = $('.pb-wa', pickBar);
+    var pickRender = function () {
+      $('b', pickBar).textContent = picked.length;
+      $('p', pickBar).lastChild.textContent = picked.length === 1 ? ' dish picked' : ' dishes picked';
+      pickBar.hidden = !picked.length; document.body.classList.toggle('picking', !!picked.length);
+      pickWa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hi The Chef Fine Food Caterers, I would like a per-plate quote for these dishes from your menu:\n' +
+        picked.map(function (d) { return '- ' + d; }).join('\n') + '\n\nEvent date, guests and venue: ');
+    };
+    mlist.forEach(function (li) {
+      li.setAttribute('role', 'button'); li.tabIndex = 0; li.setAttribute('aria-pressed', 'false');
+      var toggle = function () {
+        var name = li.textContent.replace(/^(Vegetarian|Non-vegetarian|Veg or non-veg)\s*:\s*/i, '').trim();
+        var i = picked.indexOf(name), on = i < 0;
+        if (on) picked.push(name); else picked.splice(i, 1);
+        li.classList.toggle('picked', on); li.setAttribute('aria-pressed', String(on));
+        pickRender();
+      };
+      li.addEventListener('click', toggle);
+      li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+    $('.pb-clear', pickBar).addEventListener('click', function () {
+      picked = []; mlist.forEach(function (li) { li.classList.remove('picked'); li.setAttribute('aria-pressed', 'false'); }); pickRender();
+    });
+  }
 
   // Footer year
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });

@@ -951,3 +951,51 @@ body.quote-open .wa-float,body.quote-open .to-top{opacity:0;visibility:hidden}
 .reel-row.n2{grid-template-columns:repeat(2,minmax(0,300px));justify-content:center;gap:40px}
 @media (max-width:980px){.reel-row.n2{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
 @media (max-width:640px){.reel-row.wide{grid-template-columns:1fr;gap:30px}.reel-row+.reel-row{margin-top:50px}}
+
+/* ---------- Conversion: price-list band ---------- */
+.price-cta{background:linear-gradient(115deg,#2a251a,#1d1d18 60%);color:#e9e4da;padding:70px 0;border-top:1px solid rgba(212,180,122,.25);border-bottom:1px solid rgba(212,180,122,.25)}
+.price-cta .pc-in{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.price-cta .eyebrow{color:var(--gold-2)}
+.price-cta h2{color:#fff;margin:6px 0 10px}
+.price-cta p{color:#bdb6a8;max-width:560px}
+.price-cta .pc-btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-end}
+.price-cta .btn{color:#f3eee4}
+.price-cta .btn-gold{background:var(--gold);color:#1a1712}
+.price-cta .btn svg{width:16px;height:16px;fill:currentColor}
+.pkg .btn svg{width:15px;height:15px;fill:currentColor}
+@media (max-width:980px){.price-cta .pc-in{grid-template-columns:1fr}.price-cta .pc-btns{justify-content:flex-start}}
+
+/* ---------- Conversion: buttons inside the reel player ---------- */
+.rv-ctas{display:flex;gap:10px;justify-content:center;margin:0 auto 14px;pointer-events:auto;flex-wrap:wrap}
+.rv-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;border:1px solid rgba(255,255,255,.5);color:#fff;background:rgba(14,14,11,.45);backdrop-filter:blur(4px)}
+.rv-cta svg{width:14px;height:14px;fill:currentColor}
+.rv-cta.rv-q{background:var(--gold);border-color:var(--gold);color:#1a1712}
+.rv-cta:hover{border-color:var(--gold-2)}
+
+/* ---------- "Open now" next to phone numbers ---------- */
+.open-now{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#7fd08a}
+.open-now::before{content:"";width:6px;height:6px;border-radius:50%;background:#4cc35d;box-shadow:0 0 0 3px rgba(76,195,93,.2)}
+.actbar .open-now{display:none}
+
+/* ---------- Menu: dish shortlist ---------- */
+.pick-hint{font-size:.85rem;color:var(--gold-dark);margin:6px 0 0;display:flex;gap:8px;align-items:center}
+.pick-hint::before{content:"+";display:grid;place-items:center;width:18px;height:18px;border:1px solid var(--gold);border-radius:50%;font-size:.8rem;flex:none}
+.menu-full .mlist li{cursor:pointer;transition:background .2s,color .2s;padding-left:4px;padding-right:26px;position:relative}
+.menu-full .mlist li:hover{background:rgba(184,149,79,.08)}
+.menu-full .mlist li::after{content:"+";position:absolute;right:6px;color:var(--gold);opacity:.45;font-size:.95rem}
+.menu-full .mlist li.picked{background:rgba(184,149,79,.16);color:var(--ink);font-weight:500}
+.menu-full .mlist li.picked::after{content:"✓";opacity:1;color:var(--gold-dark)}
+.pick-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:75;display:flex;align-items:center;gap:16px;background:var(--char);color:#e9e4da;padding:12px 14px 12px 22px;border:1px solid var(--gold);box-shadow:0 20px 40px -18px rgba(0,0,0,.6);max-width:calc(100% - 24px)}
+.pick-bar[hidden]{display:none}
+.pick-bar p{margin:0;white-space:nowrap;font-size:.9rem}
+.pick-bar b{color:var(--gold-2);font-size:1.1rem}
+.pick-bar .btn{padding:11px 18px;color:#1a1712}
+.pick-bar .pb-clear{background:none;border:0;color:#a9a397;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:6px}
+body.picking .wa-float,body.picking .to-top{opacity:0;visibility:hidden}
+@media (max-width:980px){.pick-bar{bottom:calc(64px + env(safe-area-inset-bottom));gap:10px;padding:10px 10px 10px 16px}.pick-bar .btn{padding:10px 12px;font-size:.66rem}}
+/* site buttons are outline/underline style on dark grounds: match that, and give the shortlist button a solid fill */
+.price-cta .btn-gold{background:none;color:var(--gold-2)}
+.price-cta .btn-gold::after{background:var(--gold-2);opacity:.85}
+.price-cta .btn::before{background:#fff}
+.pick-bar .pb-wa{background:#25d366!important;color:#0b2914!important;padding:12px 18px;font-weight:600}
+.pick-bar .pb-wa::before,.pick-bar .pb-wa::after{display:none}
