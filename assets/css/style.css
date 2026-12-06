@@ -973,8 +973,7 @@ body.quote-open .wa-float,body.quote-open .to-top{opacity:0;visibility:hidden}
 .rv-cta:hover{border-color:var(--gold-2)}
 
 /* ---------- "Open now" next to phone numbers ---------- */
-.open-now{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#7fd08a}
-.open-now::before{content:"";width:6px;height:6px;border-radius:50%;background:#4cc35d;box-shadow:0 0 0 3px rgba(76,195,93,.2)}
+.open-now{display:inline-flex;align-items:center;margin-left:10px;padding-left:10px;border-left:1px solid rgba(212,180,122,.35);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2)}
 .actbar .open-now{display:none}
 
 /* ---------- Menu: dish shortlist ---------- */
