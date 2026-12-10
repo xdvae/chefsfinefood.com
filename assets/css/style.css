@@ -998,3 +998,18 @@ body.picking .wa-float,body.picking .to-top{opacity:0;visibility:hidden}
 .price-cta .btn::before{background:#fff}
 .pick-bar .pb-wa{background:#25d366!important;color:#0b2914!important;padding:12px 18px;font-weight:600}
 .pick-bar .pb-wa::before,.pick-bar .pb-wa::after{display:none}
+
+/* ---------- Catering pages: quick facts + how-to-choose checklist ---------- */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;max-width:1040px;margin:44px auto 0}
+.facts>div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid rgba(184,149,79,.25)}
+.facts dt{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dark);padding-top:3px}
+.facts dd{margin:0;color:var(--ink)}
+.facts dd a{color:inherit;border-bottom:1px solid var(--gold)}
+.choose{list-style:none;counter-reset:ch;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:50px 0 0;padding:0}
+.choose li{counter-increment:ch;position:relative;padding:26px 24px 24px;border:1px solid rgba(184,149,79,.3);background:#fff}
+.choose li::before{content:counter(ch,decimal-leading-zero);font-family:var(--serif, Georgia, serif);font-size:2rem;color:var(--gold);line-height:1;display:block;margin-bottom:12px}
+.choose h3{font-size:1.25rem;margin:0 0 8px}
+.choose p{margin:0;color:var(--muted);font-size:.95rem}
+.h1-kick{display:block;margin-bottom:18px;font-family:var(--sans);font-style:normal;line-height:1.5}
+@media (max-width:980px){.facts{grid-template-columns:1fr}.choose{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.facts>div{grid-template-columns:1fr;gap:4px}.choose{grid-template-columns:1fr}}
