@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1d1d18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Enquiries">
-<title>Enquiries · The Chef's</title>
+<title>Enquiries · The Chef</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
   <form id="loginForm" class="login-box" autocomplete="on">
     <img src="logo.png" width="88" height="88" alt="">
     <h1>Enquiries</h1>
-    <p>The Chef’s Fine Food Caterers · Shree Shyam Caterers</p>
+    <p>The Chef Fine Food Caterers · Shree Shyam Caterers</p>
     <label for="pw">Password</label>
     <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
     <button type="submit" class="primary">Log in</button>
@@ -49,6 +49,10 @@
 <div id="app" hidden>
   <header class="top">
     <div class="brand"><img src="logo.png" width="38" height="38" alt=""><div><b>Enquiries</b><small>The Chef’s · Shree Shyam</small></div></div>
+    <nav class="views" aria-label="Section">
+      <button type="button" data-view="enq" aria-pressed="true">Enquiries</button>
+      <button type="button" data-view="ana" aria-pressed="false">Analytics</button>
+    </nav>
     <div class="top-actions">
       <button type="button" id="refreshBtn" class="icon-btn" title="Refresh"><svg><use href="#i-refresh"/></svg><span>Refresh</span></button>
       <a id="csvBtn" class="icon-btn" href="#" title="Download for Excel"><svg><use href="#i-download"/></svg><span>Excel</span></a>
@@ -56,7 +60,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="viewEnq">
     <section class="stats" aria-label="Summary">
       <button type="button" class="stat s-new" data-go="new"><span>New</span><b id="stNew">0</b><small>not contacted yet</small></button>
       <div class="stat"><span>Today</span><b id="stToday">0</b><small>received</small></div>
@@ -79,6 +83,61 @@
     <section id="list" class="list" aria-live="polite"></section>
     <p id="empty" class="empty" hidden></p>
   </main>
+
+  <main class="wrap ana" id="viewAna" hidden>
+    <div class="a-bar">
+      <nav class="tabs a-range" aria-label="Date range">
+        <button type="button" data-days="1" aria-pressed="false">Today</button>
+        <button type="button" data-days="7" aria-pressed="true">7 days</button>
+        <button type="button" data-days="30" aria-pressed="false">30 days</button>
+        <button type="button" data-days="90" aria-pressed="false">90 days</button>
+      </nav>
+      <span class="live" id="aLive"><i></i><b>0</b> on the site now</span>
+    </div>
+
+    <section class="stats a-kpis" id="aKpis" aria-label="Summary"></section>
+
+    <section class="panel wide">
+      <header><h2>Visitors per day</h2><p>Bars show people; hover or tap a day for page views and contact clicks.</p></header>
+      <div class="a-daily" id="aDaily"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel"><header><h2>How people contacted you</h2><p>Clicks and forms on the website</p></header><div id="aActions"></div></section>
+      <section class="panel"><header><h2>Which buttons they used</h2><p>Exact button or place on the page</p></header><div id="aLabels"></div></section>
+    </div>
+
+    <section class="panel wide">
+      <header><h2>Pages</h2><p>Views, average time spent, how far people scrolled, and contact clicks made on that page</p></header>
+      <div class="tbl-wrap"><table class="a-tbl" id="aPages"><thead><tr><th>Page</th><th>Views</th><th>People</th><th>Avg time</th><th>Scrolled</th><th>Contacts</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel"><header><h2>Where visitors came from</h2><p>Google, Instagram, WhatsApp shares, direct…</p></header><div id="aSources"></div></section>
+      <section class="panel"><header><h2>First page they landed on</h2><p>Where a visit started</p></header><div id="aLanding"></div></section>
+    </div>
+
+    <div class="grid3">
+      <section class="panel"><header><h2>Devices</h2></header><div id="aDevices"></div></section>
+      <section class="panel"><header><h2>Browsers &amp; apps</h2></header><div id="aBrowsers"></div></section>
+      <section class="panel"><header><h2>Country</h2></header><div id="aPlaces"></div></section>
+    </div>
+
+    <div class="grid2">
+      <section class="panel"><header><h2>Busiest hours</h2><p>Page views by hour of day (India time)</p></header><div class="a-hours" id="aHours"></div></section>
+      <section class="panel"><header><h2>Videos watched</h2></header><div id="aVideos"></div></section>
+    </div>
+
+    <section class="panel wide"><header><h2>What people searched for on the menu</h2></header><div class="chips" id="aSearches"></div></section>
+
+    <section class="panel wide">
+      <header><h2>Recent visitors</h2><p>Each visit, step by step — pages opened and buttons pressed. Anonymous: no names or numbers.</p></header>
+      <div id="aJourneys" class="journeys"></div>
+    </section>
+
+    <p class="a-note">Your own visits from this browser are not counted. To exclude another phone or computer, log in to this dashboard on it once, or open any page of the site with <code>?notrack=1</code> at the end of the address.</p>
+  </main>
+  <div class="a-tip" id="aTip" role="tooltip" hidden></div>
 </div>
 
 <div id="toast" class="toast" role="status" hidden></div>

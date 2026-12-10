@@ -16,6 +16,163 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* ===== VISITOR ANALYTICS — anonymous, first-party, shown in the admin dashboard (Analytics tab) =====
+     Random IDs only: no IP address, no name or phone, no third-party cookies.
+     The owner's own browser is skipped once they log in to /admin/ (or visit any page with ?notrack=1). */
+  var track = function () {};
+  (function () {
+    var ls = {}, ss = {};
+    try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
+    try {
+      if (/[?&]notrack=1/.test(location.search)) ls.setItem('cff_notrack', '1');
+      if (/[?&]notrack=0/.test(location.search)) ls.removeItem('cff_notrack');
+      if (ls.getItem('cff_notrack') === '1') return;
+    } catch (e) { return; }
+    if (!CAN_SAVE || location.protocol === 'file:' || navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) return;
+
+    var rid = function (p) { return p + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
+    var now = Date.now(), isNew = false, vid, sid, landing = false;
+    try {
+      vid = ls.getItem('cff_vid'); if (!vid) { vid = rid('v'); ls.setItem('cff_vid', vid); isNew = true; }
+      sid = ss.getItem('cff_sid');
+      var last = +ss.getItem('cff_last') || 0;
+      if (!sid || now - last > 30 * 60 * 1000) { sid = rid('s'); ss.setItem('cff_sid', sid); landing = true; if (isNew) ss.setItem('cff_new', '1'); }
+      ss.setItem('cff_last', String(now));
+      isNew = ss.getItem('cff_new') === '1';
+    } catch (e) { return; }
+
+    // where the visit came from (worked out once per visit, kept for the session)
+    var src = ss.getItem('cff_src'), ref = ss.getItem('cff_ref') || '';
+    if (landing || !src) {
+      var q = new URLSearchParams(location.search), r = '';
+      try { r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+      if (r === location.hostname.replace(/^www\./, '')) r = '';
+      var us = q.get('utm_source');
+      src = q.get('gclid') ? 'Google Ads'
+        : us ? us.charAt(0).toUpperCase() + us.slice(1)
+        : /(^|\.)google\./.test(r) ? 'Google'
+        : /bing\.|duckduckgo|yahoo\./.test(r) ? 'Other search'
+        : /instagram/.test(r) || /Instagram/.test(navigator.userAgent) ? 'Instagram'
+        : /facebook|fb\.com/.test(r) || /FBAN|FBAV/.test(navigator.userAgent) ? 'Facebook'
+        : /whatsapp/.test(r) ? 'WhatsApp'
+        : /youtube|youtu\.be/.test(r) ? 'YouTube'
+        : /chatgpt|openai|perplexity|claude\.ai|gemini|copilot/.test(r) ? 'AI assistant'
+        : /wedmegood|weddingwire|weddingbazaar|justdial|sulekha|indiamart/.test(r) ? 'Directory'
+        : r ? 'Other website' : 'Direct';
+      ref = r;
+      try { ss.setItem('cff_src', src); ss.setItem('cff_ref', ref); } catch (e) {}
+    }
+
+    var ua = navigator.userAgent;
+    var device = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'tablet' : /Mobi|iPhone|Android/.test(ua) ? 'mobile' : 'desktop';
+    var browser = /Instagram/.test(ua) ? 'Instagram app' : /FBAN|FBAV/.test(ua) ? 'Facebook app' : /SamsungBrowser/.test(ua) ? 'Samsung'
+      : /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+      : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+    var os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Other';
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var page = location.pathname;
+    var queue = [], timer = null;
+
+    var flush = function () {
+      clearTimeout(timer); timer = null;
+      if (!queue.length) return;
+      var body = JSON.stringify({ p: { vid: vid, sid: sid, 'new': isNew, src: src, ref: ref, device: device, browser: browser, os: os,
+        tz: tz, lang: navigator.language || '', sw: screen.width, events: queue.splice(0, 30) } });
+      try { fetch(SUPABASE_URL + '/rest/v1/rpc/track', { method: 'POST', headers: sbHeaders, body: body, keepalive: true }).catch(function () {}); } catch (e) {}
+      if (queue.length) flush();
+    };
+    track = function (t, label, extra) {
+      var e = { t: t, page: page }; if (label) e.label = String(label).replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (extra) for (var k in extra) e[k] = extra[k];
+      queue.push(e);
+      try { ss.setItem('cff_last', String(Date.now())); } catch (er) {}
+      // contact clicks leave the page (WhatsApp / phone app), so send them straight away
+      if (/^(click_|form_|shortlist|price|menu_download|outbound|directions)/.test(t)) flush();
+      else if (!timer) timer = setTimeout(flush, 4000);
+    };
+
+    track('pageview', null, { landing: landing });
+    flush();
+
+    // time on page (only while the tab is visible) + how far they scrolled
+    var active = 0, since = document.hidden ? 0 : Date.now(), maxScroll = 0, ended = false;
+    var onScroll = function () {
+      var h = document.documentElement, total = h.scrollHeight - innerHeight;
+      var pct = total > 0 ? Math.round(100 * (scrollY / total)) : 100;
+      if (pct > maxScroll) maxScroll = Math.min(100, pct);
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    var reported = 0, reportedScroll = 0;
+    var report = function () {   // send only the time / scroll added since the last report, so totals never double-count
+      if (since) { active += Date.now() - since; since = Date.now(); }
+      var secs = Math.round(active / 1000) - reported;
+      if (secs <= 0 && maxScroll <= reportedScroll) return;
+      track('page_end', null, { value: Math.max(0, secs), scroll: maxScroll });
+      reported += Math.max(0, secs); reportedScroll = maxScroll; flush();
+    };
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { report(); since = 0; }
+      else { since = Date.now(); }
+    });
+    addEventListener('pagehide', function () { if (!ended) { ended = true; report(); } });
+
+    // what they clicked
+    var near = function (el, sel) { return el.closest(sel); };
+    var waLabel = function (a) {
+      if (near(a, '.wa-float')) return 'Floating WhatsApp button';
+      if (near(a, '.actbar')) return 'Bottom bar (phone)';
+      if (near(a, '.rv-ctas')) return 'Video player: ' + (($('.rv-cap') || {}).textContent || '');
+      if (near(a, '.pick-bar')) return 'Menu shortlist';
+      if (near(a, '.price-cta')) return 'Price list band';
+      if (near(a, '.pkg')) return 'Package: ' + ((near(a, '.pkg').querySelector('h3') || {}).textContent || '');
+      if (near(a, '.topbar, .tb-acts')) return 'Top bar';
+      if (near(a, 'header, .nav, nav')) return 'Menu / header';
+      if (near(a, 'footer')) return 'Footer';
+      if (near(a, '.form-ok')) return 'After form: chat on WhatsApp';
+      if (near(a, '#bedi-designs')) return 'Bedi: send design photo';
+      return (a.textContent || 'WhatsApp link').trim().slice(0, 60) || 'WhatsApp link';
+    };
+    var where = function (a) {
+      return near(a, '.actbar') ? 'Bottom bar (phone)' : near(a, '.topbar, .tb-acts') ? 'Top bar' : near(a, 'header, nav') ? 'Menu / header'
+        : near(a, 'footer') ? 'Footer' : near(a, '.price-cta') ? 'Price list band' : near(a, '.cta, .cta-band') ? 'Call-to-action band' : (a.textContent || '').trim().slice(0, 60);
+    };
+    document.addEventListener('click', function (ev) {
+      var el = ev.target.closest && ev.target.closest('a, button, [data-quote]');
+      if (!el) return;
+      var href = el.getAttribute('href') || '';
+      if (el.matches('.reel-open')) {
+        var v = el.closest('.reel-frame') && el.closest('.reel-frame').querySelector('video');
+        track('reel_play', v ? v.getAttribute('data-cap') : 'Video');
+      } else if (/^https?:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) || /whatsapp:/.test(href)) {
+        if (el.closest('.pick-bar')) { var nd = +(($('.pick-bar b') || {}).textContent || 0); track('shortlist_send', nd + (nd === 1 ? ' dish' : ' dishes'), { value: nd }); }
+        else if (el.closest('.price-cta') || /price list/i.test(decodeURIComponent(href))) track('price_list', waLabel(el));
+        else if (el.hasAttribute('data-wa')) return;           // form WhatsApp button is tracked with the form
+        else track('click_whatsapp', waLabel(el));
+      } else if (/^tel:/.test(href)) {
+        track('click_call', where(el));
+      } else if (/^mailto:/.test(href)) {
+        track('click_email', where(el));
+      } else if (el.hasAttribute('data-quote')) {
+        track('click_quote', near(el, '.rv-ctas') ? 'Video player' : where(el));
+      } else if (el.hasAttribute('download') || /\.pdf(\?|$)/i.test(href)) {
+        track('menu_download', near(el, '.topbar, .tb-acts') ? 'Top bar link' : near(el, 'header, nav') ? 'Menu / header' : near(el, 'footer') ? 'Footer' : 'Download button on page');
+      } else if (/maps\.app\.goo\.gl|google\.[a-z.]+\/maps|goo\.gl\/maps/.test(href)) {
+        track('directions', where(el));
+      } else if (/^https?:\/\//.test(href) && el.hostname && el.hostname.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '')) {
+        track('outbound', el.hostname.replace(/^www\./, ''));
+      }
+    }, true);
+
+    // what dishes people search for on the menu
+    $$('.msearch').forEach(function (inp) {
+      var t, lastQ = '';
+      inp.addEventListener('input', function () {
+        clearTimeout(t);
+        t = setTimeout(function () { var q = inp.value.trim(); if (q.length >= 3 && q.toLowerCase() !== lastQ) { lastQ = q.toLowerCase(); track('menu_search', q); } }, 1500);
+      });
+    });
+  })();
+
   // When the site is opened straight from a folder (file://), folder links like
   // "contact/" or "contact/?service=catering" must point at contact/index.html.
   // On the live site (http/https) links are left as clean URLs.
@@ -390,13 +547,14 @@
       if (!check()) return;
       if (!CAN_SAVE) { window.open(waUrl(), '_blank', 'noopener'); showResult('whatsapp'); return; }  // no database yet: WhatsApp directly
       submitBtn.disabled = true; var lbl = $('[data-label]', submitBtn), was = lbl.textContent; lbl.textContent = 'Sending…';
-      save('form').then(function () { showResult('ok'); }, function () { showResult('fail'); })
+      save('form').then(function () { showResult('ok'); track('form_sent', g('event') || 'Enquiry form'); }, function () { showResult('fail'); track('form_fail', g('event') || 'Enquiry form'); })
         .then(function () { submitBtn.disabled = false; lbl.textContent = was; });
     });
     var waBtn = $('[data-wa]', form);
     if (waBtn) waBtn.addEventListener('click', function () {
       if (!check()) return;
       window.open(waUrl(), '_blank', 'noopener');
+      track('form_whatsapp', g('event') || 'Enquiry form');
       save('whatsapp').catch(function () {});
       showResult('whatsapp');
     });
