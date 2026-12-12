@@ -958,6 +958,7 @@ body.quote-open .wa-float,body.quote-open .to-top{opacity:0;visibility:hidden}
 .price-cta .eyebrow{color:var(--gold-2)}
 .price-cta h2{color:#fff;margin:6px 0 10px}
 .price-cta p{color:#bdb6a8;max-width:560px}
+.price-cta p a{color:var(--gold-2);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .price-cta .pc-btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-end}
 .price-cta .btn{color:#f3eee4}
 .price-cta .btn-gold{background:var(--gold);color:#1a1712}

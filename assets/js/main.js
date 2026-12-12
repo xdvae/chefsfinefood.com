@@ -1,4 +1,4 @@
-/* The Chef Fine Food Caterers — site scripts (no dependencies) */
+/* The Chef's Fine Food Caterers — site scripts (no dependencies) */
 (function () {
   'use strict';
 
@@ -509,7 +509,7 @@
     };
     var waText = function () {
       var sv = services().join(', ');
-      return ['Hello ' + (brand === 'Shree Shyam' ? 'Shree Shyam Caterers' : 'The Chef Fine Food Caterers') + ', I would like to enquire about an event.', '',
+      return ['Hello ' + (brand === 'Shree Shyam' ? 'Shree Shyam Caterers' : 'The Chef\'s Fine Food Caterers') + ', I would like to enquire about an event.', '',
         'Name: ' + g('name'), 'Phone: ' + g('phone'), g('email') && 'Email: ' + g('email'), 'Event: ' + g('event'),
         g('date') && 'Date: ' + g('date'), g('guests') && 'Guests: ' + g('guests'), g('venue') && 'Venue/Area: ' + g('venue'),
         sv && 'Services: ' + sv, g('message') && 'Details: ' + g('message')].filter(Boolean).join('\n');
@@ -594,7 +594,7 @@
   (function () {
     var page = (document.title.split('|')[0] || '').replace(/\s+[–-]\s+.*$/, '').trim();
     var ss = /shree-shyam/.test(location.pathname);
-    var hi = 'Hi ' + (ss ? 'Shree Shyam Caterers' : 'The Chef Fine Food Caterers') + ', I found you on your website' + (page ? ' (' + page + ')' : '') + '. I would like a quote for my event.';
+    var hi = 'Hi ' + (ss ? 'Shree Shyam Caterers' : 'The Chef\'s Fine Food Caterers') + ', I found you on your website' + (page ? ' (' + page + ')' : '') + '. I would like a quote for my event.';
     $$('a[href^="https://wa.me/"]').forEach(function (a) {
       if (a.href.indexOf('?') < 0 && !a.classList.contains('rv-wa')) a.href += '?text=' + encodeURIComponent(hi);
     });
@@ -623,7 +623,7 @@
       $('b', pickBar).textContent = picked.length;
       $('p', pickBar).lastChild.textContent = picked.length === 1 ? ' dish picked' : ' dishes picked';
       pickBar.hidden = !picked.length; document.body.classList.toggle('picking', !!picked.length);
-      pickWa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hi The Chef Fine Food Caterers, I would like a per-plate quote for these dishes from your menu:\n' +
+      pickWa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hi The Chef\'s Fine Food Caterers, I would like a per-plate quote for these dishes from your menu:\n' +
         picked.map(function (d) { return '- ' + d; }).join('\n') + '\n\nEvent date, guests and venue: ');
     };
     mlist.forEach(function (li) {
