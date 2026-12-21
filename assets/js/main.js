@@ -336,19 +336,19 @@
   // Video modal
   var vm = $('.vmodal');
   if (vm) {
-    var vid = $('video', vm);
-    var closeV = function () { vm.classList.remove('open'); vid.pause(); document.body.style.overflow = ''; };
+    var vmVid = $('video', vm);
+    var closeV = function () { vm.classList.remove('open'); vmVid.pause(); document.body.style.overflow = ''; };
     $$('[data-video]').forEach(function (b) {
       b.addEventListener('click', function () {
         vm.classList.remove('missing');
-        vid.src = b.dataset.video;
-        if (b.dataset.poster) vid.poster = b.dataset.poster;
+        vmVid.src = b.dataset.video;
+        if (b.dataset.poster) vmVid.poster = b.dataset.poster;
         vm.classList.add('open'); document.body.style.overflow = 'hidden';
-        var p = vid.play(); if (p && p.catch) p.catch(function () {});
+        var p = vmVid.play(); if (p && p.catch) p.catch(function () {});
         $('.lb-close', vm).focus();
       });
     });
-    vid.addEventListener('error', function () { vm.classList.add('missing'); });
+    vmVid.addEventListener('error', function () { vm.classList.add('missing'); });
     $('.lb-close', vm).addEventListener('click', closeV);
     vm.addEventListener('click', function (e) { if (e.target === vm) closeV(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && vm.classList.contains('open')) closeV(); });
